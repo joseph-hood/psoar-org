@@ -40,13 +40,15 @@ const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`)
         }
       </ul>
       <ThemeToggle />
-      <Button href={SITE.newsletterUrl} size="sm" external>Subscribe</Button>
+      <Button href={SITE.newsletterUrl} variant="outline" size="sm" external>Subscribe</Button>
+      <Button href={SITE.donateUrl} size="sm" external>Donate</Button>
     </nav>
 
     <!-- Narrow screens -->
     <div class="nav-narrow">
       <ThemeToggle />
-      <Button href={SITE.newsletterUrl} size="sm" external>Subscribe</Button>
+      <Button href={SITE.donateUrl} size="sm" external>Donate</Button>
+      <Button href={SITE.newsletterUrl} variant="outline" size="sm" external>Subscribe</Button>
       <button
         type="button"
         class="menu-toggle"
