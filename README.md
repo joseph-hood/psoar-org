@@ -46,19 +46,15 @@ from the site.
 
 ## Newsletter (Substack)
 
-The home page shows the **latest issue** as a card: a photo, the issue's title and summary, and a "Read on
-Substack" link. Once a month, when a new issue is out:
+The home page shows **one card for the latest issue**: a photo, the date, title and summary, and a "Read on
+Substack" link. **It updates itself.** Each daily rebuild downloads Substack's feed, so a new issue appears by
+the next morning (or right away with **Actions → Run workflow**). Nothing to paste.
 
-1. On Substack, open the post → **Share** (or the ⋯ menu) → **Embed**, and copy the code.
-2. In `src/data/latest-substack.html`, replace the old embed code with the new one. Keep the note at the top.
-   The site reads the title, summary and link from that code.
-3. Optional: to change the photo, replace `src/assets/newsletter/latest.jpg` (a wide landscape photo works
-   best; it's cropped to 16:9). The photo stays the same from issue to issue until you change it. Delete the
-   file to show the card without a photo.
-4. Commit and merge. The site republishes with the new issue.
-
-The build also tries to download the latest posts from Substack automatically and would show those instead, but
-Substack currently refuses those downloads from GitHub's servers (a harmless warning in the Actions log).
+- **Photo:** `src/assets/newsletter/latest.jpg` is used for every issue until you replace it (a wide landscape
+  photo works best; it's cropped to 16:9). Delete the file to use each post's own Substack image instead.
+- **Backup:** if Substack ever blocks the download (it did for a while, and the Actions log shows a warning
+  when it does), the card falls back to `src/data/latest-substack.html`. To update the backup: on Substack open
+  the post → **Share** → **Embed**, copy the code, paste it over the old code in that file, commit and merge.
 
 ## Contact form
 

@@ -16,13 +16,14 @@ live, common edits, TODOs); keep it accurate when you change how things work.
 - `.github/workflows/pages.yml` runs tests, `npm run check`, `npm run build`, `tools/check-site.py` on every PR, and
   on push to `main`, daily at 10:23 UTC, and on manual "Run workflow" also publishes `dist/`. Publishing runs set
   `FEEDS_STRICT=1`, so a calendar outage fails the run and the live site stays as it was. The newsletter is never
-  required (Substack has refused its RSS to GitHub's servers, so it falls back to its archive API).
-- **Newsletter on the home page** (`src/components/sections/NewsletterPosts.astro`): downloaded posts if the feed
-  works; otherwise the latest issue, read from the Substack embed code the client pastes monthly into
-  `src/data/latest-substack.html` (`getLatestIssue()` in `src/lib/newsletter.ts` pulls title, summary and link)
-  and shown as our own card with the optional photo `src/assets/newsletter/latest.{jpg,png,webp}` (the client
-  wanted their own image, which Substack's iframe can't show). Substack's embed script is only used if the pasted
-  code can't be parsed; otherwise a "Read the newsletter" button.
+  required (Substack has at times refused its RSS to GitHub's servers; it then tries its archive API, then the
+  pasted backup).
+- **Newsletter on the home page** (`src/components/sections/NewsletterPosts.astro`): always ONE featured card for
+  the latest issue (the client's choice over a 3-post row), with the photo `src/assets/newsletter/latest.{jpg,png,webp}`
+  (falls back to the post's Substack image). The issue is the newest downloaded post; if the feed download fails,
+  it's read from the backup embed code in `src/data/latest-substack.html` (`getLatestIssue()` in
+  `src/lib/newsletter.ts`); if that can't be parsed, Substack's embed script; otherwise a "Read the newsletter"
+  button.
 - Header: Subscribe (outline) and Donate (`SITE.donateUrl`, Givebutter) on wide screens; on phones only Donate
   fits beside the logo, so Subscribe is the last item in the menu. Donate is also in the footer "Get involved".
 - Pages filter out past events at build time, and a small script hides events that end between builds.

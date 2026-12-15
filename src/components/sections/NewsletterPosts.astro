@@ -1,11 +1,14 @@
 ---
 /**
- * NewsletterPosts — the newsletter on the home page. Uses, in order:
- *  1. the latest posts downloaded from Substack, when the download works;
- *  2. otherwise the latest issue, read from the Substack embed code pasted into
- *     src/data/latest-substack.html each month. It's shown as our own card (title,
- *     summary, link) with the photo src/assets/newsletter/latest.jpg if that file
- *     exists. If the pasted code can't be read, Substack's own embed is shown;
+ * NewsletterPosts — the newsletter on the home page: ONE featured card for the
+ * latest issue, with the photo src/assets/newsletter/latest.(jpg|png|webp)
+ * (falling back to the post's own Substack image if that file is missing).
+ * The issue comes from, in order:
+ *  1. the newest post downloaded from Substack's feed (automatic: a new issue
+ *     appears at the next daily rebuild);
+ *  2. otherwise the Substack embed code pasted into src/data/latest-substack.html
+ *     (a backup for when Substack blocks the download). If that code can't be
+ *     read, Substack's own embed is shown;
  *  3. otherwise a "Read the newsletter" prompt.
  */
 import { Image } from 'astro:assets';
@@ -14,11 +17,16 @@ import { getLatestEmbed, getLatestIssue, getNewsletterPosts, postDate } from '..
 import { SITE } from '../../config/site';
 import Button from '../ui/Button.astro';
 
-const posts = getNewsletterPosts(3);
-const issue = posts.length ? null : getLatestIssue();
-const embed = posts.length || issue ? null : getLatestEmbed();
+const newest = getNewsletterPosts(1)[0];
+const issue = newest
+  ? { title: newest.title, summary: newest.summary, url: newest.url, date: postDate(newest), image: newest.image }
+  : (() => {
+      const pasted = getLatestIssue();
+      return pasted && { ...pasted, date: '', image: '' };
+    })();
+const embed = issue ? null : getLatestEmbed();
 
-// Optional photo for the latest-issue card: src/assets/newsletter/latest.(jpg|jpeg|png|webp).
+// Our own photo for the card: src/assets/newsletter/latest.(jpg|jpeg|png|webp).
 const photos = import.meta.glob<{ default: ImageMetadata }>('../../assets/newsletter/latest.{jpg,jpeg,png,webp}', {
   eager: true,
 });
@@ -26,33 +34,10 @@ const photo = Object.values(photos)[0]?.default;
 ---
 
 {
-  posts.length > 0 ? (
-    <ul class="posts" role="list">
-      {posts.map((post) => (
-        <li class="post">
-          {post.image && (
-            <img class="cover" src={post.image} alt="" loading="lazy" decoding="async" width="600" height="315" />
-          )}
-          <div class="text">
-            <p class="date">{postDate(post)}</p>
-            <h3 class="title">
-              <a href={post.url} target="_blank" rel="noopener">
-                {post.title}
-                <span class="sr-only"> (opens in a new tab)</span>
-              </a>
-            </h3>
-            {post.summary && <p class="summary">{post.summary}</p>}
-            <p class="read">
-              Read on Substack <ArrowUpRight size={15} aria-hidden="true" />
-            </p>
-          </div>
-        </li>
-      ))}
-    </ul>
-  ) : issue ? (
+  issue ? (
     <div class="latest">
       <article class="issue">
-        {photo && (
+        {photo ? (
           <Image
             src={photo}
             alt=""
@@ -61,8 +46,13 @@ const photo = Object.values(photos)[0]?.default;
             class="issue-photo"
             loading="lazy"
           />
+        ) : (
+          issue.image && (
+            <img class="issue-photo" src={issue.image} alt="" loading="lazy" decoding="async" width="960" height="540" />
+          )
         )}
         <div class="issue-text">
+          {issue.date && <p class="issue-date">{issue.date}</p>}
           <h3 class="issue-title">
             <a href={issue.url} target="_blank" rel="noopener">
               {issue.title}
@@ -120,73 +110,6 @@ const photo = Object.values(photos)[0]?.default;
 }
 
 <style>
-  .posts {
-    display: grid;
-    gap: 20px;
-  }
-  @media (min-width: 800px) {
-    .posts {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-  }
-  .post {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow);
-  }
-  .cover {
-    aspect-ratio: 1200 / 630;
-    width: 100%;
-    object-fit: cover;
-    background: var(--surface-2);
-  }
-  .text {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    padding: 20px 22px 22px;
-    flex: 1;
-  }
-  .date {
-    font-size: 13.5px;
-    color: var(--text-subtle);
-  }
-  .title {
-    font-family: var(--font-display);
-    font-weight: 900;
-    font-size: 20px;
-    line-height: 1.25;
-  }
-  .title a {
-    color: var(--ink);
-    text-decoration: none;
-  }
-  .title a::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-  }
-  .title a:focus-visible {
-    outline: none;
-  }
-  .post:focus-within {
-    outline: 3px solid var(--focus);
-    outline-offset: 3px;
-  }
-  .post:hover .title a {
-    text-decoration: underline;
-    text-decoration-color: var(--accent);
-  }
-  .summary {
-    font-size: 15.5px;
-    color: var(--text);
-    flex: 1;
-  }
   .read {
     display: inline-flex;
     align-items: center;
@@ -259,6 +182,10 @@ const photo = Object.values(photos)[0]?.default;
   .issue:hover .issue-title a {
     text-decoration: underline;
     text-decoration-color: var(--accent);
+  }
+  .issue-date {
+    font-size: 14px;
+    color: var(--text-subtle);
   }
   .issue-summary {
     color: var(--text);
