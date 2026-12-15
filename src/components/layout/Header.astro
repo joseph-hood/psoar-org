@@ -12,7 +12,6 @@ import X from '@lucide/astro/icons/x';
 import { mainNav } from '../../data/nav';
 import { SITE } from '../../config/site';
 import Brand from './Brand.astro';
-import ThemeToggle from './ThemeToggle.astro';
 import Button from '../ui/Button.astro';
 
 // Which page are we on? Used to mark the matching link as "current".
@@ -39,14 +38,12 @@ const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`)
           ))
         }
       </ul>
-      <ThemeToggle />
       <Button href={SITE.newsletterUrl} variant="outline" size="sm" external>Subscribe</Button>
       <Button href={SITE.donateUrl} size="sm" external>Donate</Button>
     </nav>
 
     <!-- Narrow screens -->
     <div class="nav-narrow">
-      <ThemeToggle />
       <Button href={SITE.donateUrl} size="sm" external>Donate</Button>
       <button
         type="button"

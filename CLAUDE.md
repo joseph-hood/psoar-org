@@ -35,14 +35,13 @@ live, common edits, TODOs); keep it accurate when you change how things work.
   purple `#786A8D` (the sunset gradient, small accents), grey `#C2C2C2` (body text on dark) and green `#A9C16D` (the
   logo green: it lives in the logo and chapter seals, not in page styling). Don't add colours outside this palette
   beyond tints/shades needed for contrast. Fonts: Lato (headings), Rubik (body), self-hosted.
-- **Dark mode is the default**; a header button switches to light mode (remembered in `localStorage`, applied by
-  the inline script in `BaseLayout.astro`). Theme colours are role tokens in `global.css` (`--bg`, `--surface`,
-  `--ink`, `--text`, `--link`, `--accent` …), defined in `:root` (dark) and `:root[data-theme='light']`. Use the role
-  tokens in components, not raw colours, so both themes keep working.
+- **Dark only.** The site is always dark (the client removed the light/dark switch; it doesn't follow the device
+  setting either). Colours are role tokens in `:root` in `global.css` (`--bg`, `--surface`, `--ink`, `--text`,
+  `--link`, `--accent` …); use them in components rather than raw colours.
 - **The logo is used sparingly.** The client's logo is well known. The PSoAR logo (Arkansas outline + bird + PSoAR
-  lettering) is drawn by `src/components/ui/Logo.astro`, which swaps `psoar-logo-dark.svg` (dark mode; from the
-  client's seal SVG without the ring of words) and `psoar-logo-light.svg` (light mode; same drawing in the wordmark
-  blue `#2F6A96` and orange `#C96E44`). It appears only top left in the header and beside the "Why a bluebird?"
+  lettering) is drawn by `src/components/ui/Logo.astro` from `psoar-logo-dark.svg` (from the client's seal SVG
+  without the ring of words). `psoar-logo-light.svg` (the same drawing in the wordmark blue `#2F6A96` and orange
+  `#C96E44`) is kept in `src/assets/brand/` but unused, in case a light background is ever needed. It appears only top left in the header and beside the "Why a bluebird?"
   story on About. The ringed chapter seals (`src/assets/chapters/`) appear only in the Chapters section. Don't add
   other variants (wordmark-only, cropped, recoloured) or repeat the logo elsewhere. The favicon, Apple touch icon
   and `og-image.png` in `public/` were generated from the dark logo on off-black.
