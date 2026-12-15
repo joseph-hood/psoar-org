@@ -64,16 +64,9 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
     <meta property="og:image:alt" content="The PSoAR logo: a bird with outstretched wings over the outline of Arkansas" />
     <meta name="twitter:card" content="summary_large_image" />
 
-    <!--
-      Lets our CSS know JavaScript is available (used by the mobile menu), and
-      applies light mode before the page paints if the visitor chose it.
-      Dark mode is the default.
-    -->
+    <!-- Lets our CSS know JavaScript is available (used by the mobile menu). -->
     <script is:inline>
       document.documentElement.classList.add('js');
-      try {
-        if (localStorage.getItem('theme') === 'light') document.documentElement.dataset.theme = 'light';
-      } catch {}
     </script>
   </head>
   <body>

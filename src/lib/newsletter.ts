@@ -47,3 +47,27 @@ export function getLatestEmbed(): { html: string; url: string } | null {
   const url = html.match(/data-post-link[^>]*href="([^"]+)"/)?.[1] ?? html.match(/href="([^"]+)"/)?.[1] ?? '';
   return { html, url };
 }
+
+/**
+ * The latest issue's title, summary and link, read from the pasted embed code
+ * (its first <p> is "Title by PSoAR Newsletter", its second the summary).
+ * Returns null if the embed doesn't have that shape, so the page can fall back
+ * to showing Substack's embed as-is.
+ */
+export function getLatestIssue(): { title: string; summary: string; url: string } | null {
+  const embed = getLatestEmbed();
+  if (!embed) return null;
+  const paras = [...embed.html.matchAll(/<p[^>]*>([\s\S]*?)<\/p>/gi)].map((m) => decode(m[1]).trim());
+  const title = (paras[0] ?? '').replace(/\s+by PSoAR Newsletter$/i, '').trim();
+  if (!title || !/^https:\/\//.test(embed.url)) return null;
+  return { title, summary: paras[1] ?? '', url: embed.url };
+}
+
+function decode(html: string): string {
+  return html
+    .replace(/<[^>]+>/g, '')
+    .replace(/&amp;/g, '&')
+    .replace(/&#39;|&rsquo;|&lsquo;/g, '’')
+    .replace(/&quot;|&ldquo;|&rdquo;/g, '"')
+    .replace(/&nbsp;/g, ' ');
+}

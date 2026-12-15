@@ -9,14 +9,14 @@ on GitHub Pages. Merging a pull request into `main` publishes the site; see [doc
 | ------------------------------------------- | -------------------------------------------------------- |
 | **Events**                                  | **Google Calendar.** Not this repository (see below).    |
 | **Newsletter posts on the home page**       | **Substack.** Not this repository.                       |
-| Latest newsletter issue (monthly)           | `src/data/latest-substack.html` (paste Substack's embed code) |
+| Latest newsletter issue (monthly)           | `src/data/latest-substack.html` (paste Substack's embed code); photo: `src/assets/newsletter/latest.jpg` |
 | Resource links, books, videos               | `src/data/resources.ts`                                  |
 | Reading list and the 3 featured articles    | `src/data/articles.ts`                                   |
 | Mission / vision / purpose                  | `src/data/about.ts`                                      |
 | Partner organizations (NSMH, PATH)          | `src/data/partners.ts`                                   |
 | Chapters (location, email, Facebook link)   | `src/data/chapters.ts` (seals in `src/assets/chapters/`) |
 | Logos and photos                            | `src/assets/`                                            |
-| Email, store, chapter form, Facebook, EIN   | `src/config/site.ts`                                     |
+| Email, store, donate, chapter form, Facebook, EIN | `src/config/site.ts`                                     |
 | Contact form connection                     | `src/config/site.ts` → `contactForm` (see below)          |
 | Calendar or Substack address                | `src/config/feeds.json`                                  |
 | Header menu                                 | `src/data/nav.ts`                                        |
@@ -46,11 +46,16 @@ from the site.
 
 ## Newsletter (Substack)
 
-The home page shows the **latest issue** using Substack's own embed. Once a month, when a new issue is out:
+The home page shows the **latest issue** as a card: a photo, the issue's title and summary, and a "Read on
+Substack" link. Once a month, when a new issue is out:
 
 1. On Substack, open the post → **Share** (or the ⋯ menu) → **Embed**, and copy the code.
 2. In `src/data/latest-substack.html`, replace the old embed code with the new one. Keep the note at the top.
-3. Commit and merge. The site republishes with the new issue.
+   The site reads the title, summary and link from that code.
+3. Optional: to change the photo, replace `src/assets/newsletter/latest.jpg` (a wide landscape photo works
+   best; it's cropped to 16:9). The photo stays the same from issue to issue until you change it. Delete the
+   file to show the card without a photo.
+4. Commit and merge. The site republishes with the new issue.
 
 The build also tries to download the latest posts from Substack automatically and would show those instead, but
 Substack currently refuses those downloads from GitHub's servers (a harmless warning in the Actions log).

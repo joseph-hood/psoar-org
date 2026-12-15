@@ -18,10 +18,13 @@ live, common edits, TODOs); keep it accurate when you change how things work.
   `FEEDS_STRICT=1`, so a calendar outage fails the run and the live site stays as it was. The newsletter is never
   required (Substack has refused its RSS to GitHub's servers, so it falls back to its archive API).
 - **Newsletter on the home page** (`src/components/sections/NewsletterPosts.astro`): downloaded posts if the feed
-  works; otherwise the latest issue's Substack embed code, which the client pastes monthly into
-  `src/data/latest-substack.html` (read via `getLatestEmbed()` in `src/lib/newsletter.ts`, which drops comments and
-  Substack's `<script>`; the section loads `substack.com/embedjs/embed.js` itself); otherwise a "Read the
-  newsletter" button.
+  works; otherwise the latest issue, read from the Substack embed code the client pastes monthly into
+  `src/data/latest-substack.html` (`getLatestIssue()` in `src/lib/newsletter.ts` pulls title, summary and link)
+  and shown as our own card with the optional photo `src/assets/newsletter/latest.{jpg,png,webp}` (the client
+  wanted their own image, which Substack's iframe can't show). Substack's embed script is only used if the pasted
+  code can't be parsed; otherwise a "Read the newsletter" button.
+- Header: Subscribe (outline) and Donate (`SITE.donateUrl`, Givebutter) on wide screens; on phones only Donate
+  fits beside the logo, so Subscribe is the last item in the menu. Donate is also in the footer "Get involved".
 - Pages filter out past events at build time, and a small script hides events that end between builds.
 - Old WordPress addresses forward via `redirects` in `astro.config.mjs` (list in `src/data/old-urls.json`).
 - Switch in `src/config/site.ts`: `noindex` (false: the site is live on psoar.org; the 404 page is always noindex). Don't
@@ -32,14 +35,13 @@ live, common edits, TODOs); keep it accurate when you change how things work.
   purple `#786A8D` (the sunset gradient, small accents), grey `#C2C2C2` (body text on dark) and green `#A9C16D` (the
   logo green: it lives in the logo and chapter seals, not in page styling). Don't add colours outside this palette
   beyond tints/shades needed for contrast. Fonts: Lato (headings), Rubik (body), self-hosted.
-- **Dark mode is the default**; a header button switches to light mode (remembered in `localStorage`, applied by
-  the inline script in `BaseLayout.astro`). Theme colours are role tokens in `global.css` (`--bg`, `--surface`,
-  `--ink`, `--text`, `--link`, `--accent` …), defined in `:root` (dark) and `:root[data-theme='light']`. Use the role
-  tokens in components, not raw colours, so both themes keep working.
+- **Dark only.** The site is always dark (the client removed the light/dark switch; it doesn't follow the device
+  setting either). Colours are role tokens in `:root` in `global.css` (`--bg`, `--surface`, `--ink`, `--text`,
+  `--link`, `--accent` …); use them in components rather than raw colours.
 - **The logo is used sparingly.** The client's logo is well known. The PSoAR logo (Arkansas outline + bird + PSoAR
-  lettering) is drawn by `src/components/ui/Logo.astro`, which swaps `psoar-logo-dark.svg` (dark mode; from the
-  client's seal SVG without the ring of words) and `psoar-logo-light.svg` (light mode; same drawing in the wordmark
-  blue `#2F6A96` and orange `#C96E44`). It appears only top left in the header and beside the "Why a bluebird?"
+  lettering) is drawn by `src/components/ui/Logo.astro` from `psoar-logo-dark.svg` (from the client's seal SVG
+  without the ring of words). `psoar-logo-light.svg` (the same drawing in the wordmark blue `#2F6A96` and orange
+  `#C96E44`) is kept in `src/assets/brand/` but unused, in case a light background is ever needed. It appears only top left in the header and beside the "Why a bluebird?"
   story on About. The ringed chapter seals (`src/assets/chapters/`) appear only in the Chapters section. Don't add
   other variants (wordmark-only, cropped, recoloured) or repeat the logo elsewhere. The favicon, Apple touch icon
   and `og-image.png` in `public/` were generated from the dark logo on off-black.

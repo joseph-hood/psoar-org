@@ -25,6 +25,7 @@ export const SITE = {
 
   newsletterUrl: feeds.newsletter.url,
   storeUrl: 'https://psoar.printful.me/',
+  donateUrl: 'https://givebutter.com/psoar',
   /** Google Form behind "Start a chapter". */
   chapterFormUrl:
     'https://docs.google.com/forms/d/e/1FAIpQLScemIA_-GfUiQsveHOEkuQrMo2z5zwJoCe9MkzVZCilftikfA/viewform',

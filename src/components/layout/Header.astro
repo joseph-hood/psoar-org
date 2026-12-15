@@ -1,8 +1,8 @@
 ---
 /**
  * Header — sticky site header.
- *  - Wide screens (900px and up): logo on the left, links + Subscribe on the right.
- *  - Narrow screens: Subscribe button plus a "Menu" button that opens a link list.
+ *  - Wide screens (900px and up): logo on the left, links + Subscribe + Donate on the right.
+ *  - Narrow screens: Donate button plus a "Menu" button that opens the links (and Subscribe).
  *
  * The menu button is wired up by the small <script> at the bottom.
  * Without JavaScript the link list simply stays open, so nobody is locked out.
@@ -12,7 +12,6 @@ import X from '@lucide/astro/icons/x';
 import { mainNav } from '../../data/nav';
 import { SITE } from '../../config/site';
 import Brand from './Brand.astro';
-import ThemeToggle from './ThemeToggle.astro';
 import Button from '../ui/Button.astro';
 
 // Which page are we on? Used to mark the matching link as "current".
@@ -39,14 +38,13 @@ const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`)
           ))
         }
       </ul>
-      <ThemeToggle />
-      <Button href={SITE.newsletterUrl} size="sm" external>Subscribe</Button>
+      <Button href={SITE.newsletterUrl} variant="outline" size="sm" external>Subscribe</Button>
+      <Button href={SITE.donateUrl} size="sm" external>Donate</Button>
     </nav>
 
     <!-- Narrow screens -->
     <div class="nav-narrow">
-      <ThemeToggle />
-      <Button href={SITE.newsletterUrl} size="sm" external>Subscribe</Button>
+      <Button href={SITE.donateUrl} size="sm" external>Donate</Button>
       <button
         type="button"
         class="menu-toggle"
@@ -72,6 +70,12 @@ const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`)
           </li>
         ))
       }
+      <!-- On phones the header bar only has room for Donate, so Subscribe lives here. -->
+      <li>
+        <a href={SITE.newsletterUrl} target="_blank" rel="noopener">
+          Subscribe to the newsletter<span class="sr-only"> (opens in a new tab)</span>
+        </a>
+      </li>
     </ul>
   </nav>
 </header>
