@@ -1,8 +1,8 @@
 ---
 /**
  * Header — sticky site header.
- *  - Wide screens (900px and up): logo on the left, links + Subscribe on the right.
- *  - Narrow screens: Subscribe button plus a "Menu" button that opens a link list.
+ *  - Wide screens (900px and up): logo on the left, links + Subscribe + Donate on the right.
+ *  - Narrow screens: Donate button plus a "Menu" button that opens the links (and Subscribe).
  *
  * The menu button is wired up by the small <script> at the bottom.
  * Without JavaScript the link list simply stays open, so nobody is locked out.
@@ -48,7 +48,6 @@ const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`)
     <div class="nav-narrow">
       <ThemeToggle />
       <Button href={SITE.donateUrl} size="sm" external>Donate</Button>
-      <Button href={SITE.newsletterUrl} variant="outline" size="sm" external>Subscribe</Button>
       <button
         type="button"
         class="menu-toggle"
@@ -74,6 +73,12 @@ const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`)
           </li>
         ))
       }
+      <!-- On phones the header bar only has room for Donate, so Subscribe lives here. -->
+      <li>
+        <a href={SITE.newsletterUrl} target="_blank" rel="noopener">
+          Subscribe to the newsletter<span class="sr-only"> (opens in a new tab)</span>
+        </a>
+      </li>
     </ul>
   </nav>
 </header>

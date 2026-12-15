@@ -18,10 +18,13 @@ live, common edits, TODOs); keep it accurate when you change how things work.
   `FEEDS_STRICT=1`, so a calendar outage fails the run and the live site stays as it was. The newsletter is never
   required (Substack has refused its RSS to GitHub's servers, so it falls back to its archive API).
 - **Newsletter on the home page** (`src/components/sections/NewsletterPosts.astro`): downloaded posts if the feed
-  works; otherwise the latest issue's Substack embed code, which the client pastes monthly into
-  `src/data/latest-substack.html` (read via `getLatestEmbed()` in `src/lib/newsletter.ts`, which drops comments and
-  Substack's `<script>`; the section loads `substack.com/embedjs/embed.js` itself); otherwise a "Read the
-  newsletter" button.
+  works; otherwise the latest issue, read from the Substack embed code the client pastes monthly into
+  `src/data/latest-substack.html` (`getLatestIssue()` in `src/lib/newsletter.ts` pulls title, summary and link)
+  and shown as our own card with the optional photo `src/assets/newsletter/latest.{jpg,png,webp}` (the client
+  wanted their own image, which Substack's iframe can't show). Substack's embed script is only used if the pasted
+  code can't be parsed; otherwise a "Read the newsletter" button.
+- Header: Subscribe (outline) and Donate (`SITE.donateUrl`, Givebutter) on wide screens; on phones only Donate
+  fits beside the logo, so Subscribe is the last item in the menu. Donate is also in the footer "Get involved".
 - Pages filter out past events at build time, and a small script hides events that end between builds.
 - Old WordPress addresses forward via `redirects` in `astro.config.mjs` (list in `src/data/old-urls.json`).
 - Switch in `src/config/site.ts`: `noindex` (false: the site is live on psoar.org; the 404 page is always noindex). Don't

@@ -2,17 +2,27 @@
 /**
  * NewsletterPosts — the newsletter on the home page. Uses, in order:
  *  1. the latest posts downloaded from Substack, when the download works;
- *  2. otherwise the latest post's Substack embed, from src/data/latest-substack.html
- *     (paste the new embed code there each month);
+ *  2. otherwise the latest issue, read from the Substack embed code pasted into
+ *     src/data/latest-substack.html each month. It's shown as our own card (title,
+ *     summary, link) with the photo src/assets/newsletter/latest.jpg if that file
+ *     exists. If the pasted code can't be read, Substack's own embed is shown;
  *  3. otherwise a "Read the newsletter" prompt.
  */
+import { Image } from 'astro:assets';
 import ArrowUpRight from '@lucide/astro/icons/arrow-up-right';
-import { getLatestEmbed, getNewsletterPosts, postDate } from '../../lib/newsletter';
+import { getLatestEmbed, getLatestIssue, getNewsletterPosts, postDate } from '../../lib/newsletter';
 import { SITE } from '../../config/site';
 import Button from '../ui/Button.astro';
 
 const posts = getNewsletterPosts(3);
-const embed = posts.length ? null : getLatestEmbed();
+const issue = posts.length ? null : getLatestIssue();
+const embed = posts.length || issue ? null : getLatestEmbed();
+
+// Optional photo for the latest-issue card: src/assets/newsletter/latest.(jpg|jpeg|png|webp).
+const photos = import.meta.glob<{ default: ImageMetadata }>('../../assets/newsletter/latest.{jpg,jpeg,png,webp}', {
+  eager: true,
+});
+const photo = Object.values(photos)[0]?.default;
 ---
 
 {
@@ -39,6 +49,47 @@ const embed = posts.length ? null : getLatestEmbed();
         </li>
       ))}
     </ul>
+  ) : issue ? (
+    <div class="latest">
+      <article class="issue">
+        {photo && (
+          <Image
+            src={photo}
+            alt=""
+            widths={[480, 720, 960]}
+            sizes="(min-width: 900px) 640px, 100vw"
+            class="issue-photo"
+            loading="lazy"
+          />
+        )}
+        <div class="issue-text">
+          <h3 class="issue-title">
+            <a href={issue.url} target="_blank" rel="noopener">
+              {issue.title}
+              <span class="sr-only"> (opens in a new tab)</span>
+            </a>
+          </h3>
+          {issue.summary && <p class="issue-summary">{issue.summary}</p>}
+          <p class="read">
+            Read on Substack <ArrowUpRight size={15} aria-hidden="true" />
+          </p>
+        </div>
+      </article>
+      <div class="latest-side">
+        <p class="eyebrow">Latest issue</p>
+        <p>
+          A new issue goes out each month. Subscribe on Substack to get it in your inbox.
+        </p>
+        <div class="latest-actions">
+          <Button href={SITE.newsletterUrl} external>
+            Subscribe
+          </Button>
+          <Button href={`${SITE.newsletterUrl.replace(/\/$/, '')}/archive`} variant="outline" external>
+            Past issues
+          </Button>
+        </div>
+      </div>
+    </div>
   ) : embed ? (
     <div class="latest">
       <div class="embed" set:html={embed.html} />
@@ -155,6 +206,62 @@ const embed = posts.length ? null : getLatestEmbed();
     .latest {
       grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
     }
+  }
+  /* Our own latest-issue card (photo, title, summary). The whole card is the link. */
+  .issue {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    min-width: 0;
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow);
+    transition: transform 0.15s;
+  }
+  .issue:hover {
+    transform: translateY(-2px);
+  }
+  .issue:focus-within {
+    outline: 3px solid var(--focus);
+    outline-offset: 3px;
+  }
+  .issue :global(.issue-photo) {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+  }
+  .issue-text {
+    display: grid;
+    gap: 10px;
+    padding: 22px 24px 24px;
+  }
+  .issue-title {
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: clamp(20px, 2vw, 24px);
+    line-height: 1.2;
+  }
+  .issue-title a {
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .issue-title a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .issue-title a:focus-visible {
+    outline: none;
+  }
+  .issue:hover .issue-title a {
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+  }
+  .issue-summary {
+    color: var(--text);
   }
   .embed {
     min-width: 0;
